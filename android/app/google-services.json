@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "483067798400",
+    "project_id": "furbanit-bjohhe",
+    "storage_bucket": "furbanit-bjohhe.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:483067798400:android:b91ebd64a411202e941765",
+        "android_client_info": {
+          "package_name": "com.mycompany.furbanit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcqP-EOM8p0KfMRHIEAo3d124fOKQenXo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
