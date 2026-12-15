@@ -6,8 +6,15 @@ final _googleSignIn = GoogleSignIn(scopes: ['profile', 'email']);
 
 Future<UserCredential?> googleSignInFunc() async {
   if (kIsWeb) {
-    // Once signed in, return the UserCredential
-    return await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
+    try {
+      return await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-blocked' || e.code == 'popup-closed-by-user') {
+        await FirebaseAuth.instance.signInWithRedirect(GoogleAuthProvider());
+        return null;
+      }
+      rethrow;
+    }
   }
 
   await signOutWithGoogle().catchError((_) => null);

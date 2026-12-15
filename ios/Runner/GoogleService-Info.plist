@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CLIENT_ID</key>
+	<string>483067798400-h4v5jj0cfe5c71b3upi37soc688c4e51.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.483067798400-h4v5jj0cfe5c71b3upi37soc688c4e51</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>483067798400-0bu06kdt2jd5fhsttqj98iio3a1qrubf.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyDl_VOpq6YLhItUlrXxzjf1UecxBR69AKE</string>
 	<key>GCM_SENDER_ID</key>
@@ -9,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.mycompany.furbanit</string>
+	<string>com.citizeneyes.app</string>
 	<key>PROJECT_ID</key>
 	<string>furbanit-bjohhe</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:483067798400:ios:15e0d617b7e95c2d941765</string>
+	<string>1:483067798400:ios:05b3eb8068a896d0941765</string>
 </dict>
 </plist>

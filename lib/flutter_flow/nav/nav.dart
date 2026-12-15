@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
 
 import '/auth/base_auth_user_provider.dart';
@@ -84,9 +86,34 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: '_initialize',
           path: '/',
-          builder: (context, _) => appStateNotifier.loggedIn
-              ? NavBarPage()
-              : AuthentificationWidget(),
+          builder: (context, _) {
+            if (!appStateNotifier.loggedIn) return AuthentificationWidget();
+            return FutureBuilder<bool>(
+              future: currentUserReference == null
+                  ? Future.value(false)
+                  : FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(currentUserReference!.id)
+                      .get()
+                      .then((doc) =>
+                          doc.data()?['has_seen_onboarding'] == true),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return Container(
+                    color: Colors.white,
+                    child: Center(
+                      child: Image.asset(
+                        'assets/images/logo-png.png',
+                        width: 160,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  );
+                }
+                return snapshot.data! ? NavBarPage() : OnboardingWidget();
+              },
+            );
+          },
         ),
         FFRoute(
           name: AuthentificationWidget.routeName,
@@ -120,9 +147,22 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: NewsPageWidget.routeName,
           path: NewsPageWidget.routePath,
           requireAuth: true,
-          builder: (context, params) => params.isEmpty
-              ? NavBarPage(initialPage: 'NewsPage')
-              : NewsPageWidget(),
+          // L'onglet Actualités a été remplacé : on ouvre l'accueil.
+          builder: (context, params) => NavBarPage(initialPage: 'HomePage'),
+        ),
+        FFRoute(
+          name: CityPageWidget.routeName,
+          path: CityPageWidget.routePath,
+          requireAuth: true,
+          // Le jeu n'est plus dans la barre (remplacé par « Mon espace ») :
+          // les anciens liens vers /cityPage ouvrent l'accueil.
+          builder: (context, params) => NavBarPage(initialPage: 'HomePage'),
+        ),
+        FFRoute(
+          name: MySpacePageWidget.routeName,
+          path: MySpacePageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => NavBarPage(initialPage: 'MySpacePage'),
         ),
         FFRoute(
           name: ProfilePageWidget.routeName,
@@ -189,6 +229,19 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
+          name: PublicProfileWidget.routeName,
+          path: PublicProfileWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => PublicProfileWidget(
+            userRef: params.getParam(
+              'userRef',
+              ParamType.DocumentReference,
+              isList: false,
+              collectionNamePath: ['users'],
+            ),
+          ),
+        ),
+        FFRoute(
           name: HomePageWidget.routeName,
           path: HomePageWidget.routePath,
           requireAuth: true,
@@ -234,7 +287,117 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               ParamType.int,
             ),
           ),
-        )
+        ),
+        FFRoute(
+          name: AnnouncementCreateWidget.routeName,
+          path: AnnouncementCreateWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => AnnouncementCreateWidget(),
+        ),
+        FFRoute(
+          name: ReportingModerationWidget.routeName,
+          path: ReportingModerationWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => ReportingModerationWidget(),
+        ),
+        FFRoute(
+          name: RewardsCatalogWidget.routeName,
+          path: RewardsCatalogWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => RewardsCatalogWidget(),
+        ),
+        FFRoute(
+          name: AnnouncementResultsWidget.routeName,
+          path: AnnouncementResultsWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => AnnouncementResultsWidget(
+            announcementRef: params.getParam(
+              'announcementRef',
+              ParamType.DocumentReference,
+              isList: false,
+              collectionNamePath: ['announcements'],
+            ),
+          ),
+        ),
+        FFRoute(
+          name: AnnouncementsListWidget.routeName,
+          path: AnnouncementsListWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => AnnouncementsListWidget(),
+        ),
+        // Contenu municipal (accueil façon Neocity View).
+        FFRoute(
+          name: CityNewsListWidget.routeName,
+          path: CityNewsListWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => CityNewsListWidget(),
+        ),
+        FFRoute(
+          name: CityEventsListWidget.routeName,
+          path: CityEventsListWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => CityEventsListWidget(),
+        ),
+        FFRoute(
+          name: CityThemePageWidget.routeName,
+          path: CityThemePageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => CityThemePageWidget(
+            theme: params.getParam('theme', ParamType.String),
+          ),
+        ),
+        FFRoute(
+          name: CityMobilityPageWidget.routeName,
+          path: CityMobilityPageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => const CityMobilityPageWidget(),
+        ),
+        FFRoute(
+          name: CitySportPageWidget.routeName,
+          path: CitySportPageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => const CitySportPageWidget(),
+        ),
+        FFRoute(
+          name: CityYouthPageWidget.routeName,
+          path: CityYouthPageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => const CityYouthPageWidget(),
+        ),
+        FFRoute(
+          name: CityCulturePageWidget.routeName,
+          path: CityCulturePageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => const CityCulturePageWidget(),
+        ),
+        FFRoute(
+          name: CityAdminPageWidget.routeName,
+          path: CityAdminPageWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => const CityAdminPageWidget(),
+        ),
+        FFRoute(
+          name: CityContentDetailWidget.routeName,
+          path: CityContentDetailWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => CityContentDetailWidget(
+            kind: params.getParam('kind', ParamType.String),
+            docId: params.getParam('docId', ParamType.String),
+          ),
+        ),
+        FFRoute(
+          name: AnnouncementResponseWidget.routeName,
+          path: AnnouncementResponseWidget.routePath,
+          requireAuth: true,
+          builder: (context, params) => AnnouncementResponseWidget(
+            announcementRef: params.getParam(
+              'announcementRef',
+              ParamType.DocumentReference,
+              isList: false,
+              collectionNamePath: ['announcements'],
+            ),
+          ),
+        ),
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
 

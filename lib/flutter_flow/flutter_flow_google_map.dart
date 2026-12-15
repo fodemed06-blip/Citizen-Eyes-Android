@@ -69,6 +69,7 @@ class FlutterFlowGoogleMap extends StatefulWidget {
   const FlutterFlowGoogleMap({
     required this.controller,
     this.onCameraIdle,
+    this.onCameraPositionChanged,
     this.initialLocation,
     this.markers = const [],
     this.markerColor = GoogleMarkerColor.red,
@@ -93,6 +94,7 @@ class FlutterFlowGoogleMap extends StatefulWidget {
 
   final Completer<GoogleMapController> controller;
   final Function(latlng.LatLng)? onCameraIdle;
+  final void Function(CameraPosition)? onCameraPositionChanged;
   final latlng.LatLng? initialLocation;
   final Iterable<FlutterFlowMarker> markers;
   final GoogleMarkerColor markerColor;
@@ -202,7 +204,10 @@ class _FlutterFlowGoogleMapState extends State<FlutterFlowGoogleMap> {
           await controller.setMapStyle(googleMapStyleStrings[widget.style]);
         },
         onCameraIdle: onCameraIdle,
-        onCameraMove: (position) => currentMapCenter = position.target,
+        onCameraMove: (position) {
+          currentMapCenter = position.target;
+          widget.onCameraPositionChanged?.call(position);
+        },
         initialCameraPosition: CameraPosition(
           target: initialPosition,
           zoom: initialZoom,

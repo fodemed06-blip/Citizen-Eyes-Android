@@ -1,4 +1,5 @@
 import '/backend/backend.dart';
+import '/components/translatable_text.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:auto_size_text/auto_size_text.dart';
@@ -135,8 +136,8 @@ class _ComponentHomeReportWidgetState extends State<ComponentHomeReportWidget> {
                       Padding(
                         padding:
                             EdgeInsetsDirectional.fromSTEB(8.0, 0.0, 0.0, 0.0),
-                        child: Text(
-                          listViewReportingsRecord.title,
+                        child: TranslatableText(
+                          text: listViewReportingsRecord.title,
                           style:
                               FlutterFlowTheme.of(context).bodyLarge.override(
                                     font: GoogleFonts.readexPro(

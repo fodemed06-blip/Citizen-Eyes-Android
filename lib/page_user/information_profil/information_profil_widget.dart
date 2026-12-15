@@ -1,10 +1,13 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/backend/city_profile.dart';
+import '/pages/home_page/widgets/city_picker.dart';
 import '/backend/firebase_storage/storage.dart';
-import '/flutter_flow/flutter_flow_place_picker.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/flutter_flow/lat_lng.dart' as ff_latlng;
+import '/flutter_flow/place.dart';
 import '/flutter_flow/upload_data.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +32,55 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  bool _isLocating = false;
+
+  /// Commune choisie dans la liste officielle (code INSEE, centre…).
+  CommuneHit? _commune;
+
+  void _setCommune(CommuneHit c) {
+    safeSetState(() {
+      _commune = c;
+      _model.cityfieldTextController?.text = c.name;
+      if (c.lat != null && c.lng != null) {
+        _model.placePickerValue = FFPlace(
+          latLng: ff_latlng.LatLng(c.lat!, c.lng!),
+          name: c.name,
+          address: c.label,
+          city: c.name,
+          state: c.department,
+          country: 'France',
+          zipCode: c.postcode,
+        );
+      }
+    });
+  }
+
+  Future<void> _pickCommune() async {
+    final c = await showCityPicker(context);
+    if (c != null) _setCommune(c);
+  }
+
+  Future<void> _detectLocation() async {
+    safeSetState(() => _isLocating = true);
+    try {
+      final c = await locateCommune();
+      if (!mounted) return;
+      if (c == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(FFLocalizations.of(context).getText('info_profil_gps_denied'))),
+        );
+        return;
+      }
+      _setCommune(c);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(FFLocalizations.of(context).getText('info_profil_gps_error'))),
+      );
+    } finally {
+      safeSetState(() => _isLocating = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +93,8 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
     _model.pseudofieldFocusNode ??= FocusNode();
 
     _model.cityfieldTextController ??= TextEditingController();
+    _model.gameCityfieldTextController ??= TextEditingController();
+    _model.gameCityfieldFocusNode ??= FocusNode();
     _model.cityfieldFocusNode ??= FocusNode();
 
     _model.myBioTextController ??= TextEditingController();
@@ -81,10 +135,6 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
           );
         }
         List<UsersRecord> informationProfilUsersRecordList = snapshot.data!;
-        // Return an empty Container when the item does not exist.
-        if (snapshot.data!.isEmpty) {
-          return Container();
-        }
         final informationProfilUsersRecord =
             informationProfilUsersRecordList.isNotEmpty
                 ? informationProfilUsersRecordList.first
@@ -123,7 +173,7 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       15.0, 0.0, 0.0, 0.0),
                                   child: Text(
-                                    'Créer votre profil',
+                                    FFLocalizations.of(context).getText('info_profil_title'),
                                     style: FlutterFlowTheme.of(context)
                                         .headlineMedium
                                         .override(
@@ -164,12 +214,14 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                   : null,
               body: SafeArea(
                 top: true,
-                child: Form(
-                  key: _model.formKey,
-                  autovalidateMode: AutovalidateMode.disabled,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
+                child: SingleChildScrollView(
+                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 32.0),
+                  child: Form(
+                    key: _model.formKey,
+                    autovalidateMode: AutovalidateMode.disabled,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                       Padding(
                         padding:
                             EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 16.0),
@@ -324,14 +376,11 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                             if (_model.uploadedFileUrl_uploadData1mc.isEmpty) {
                               return;
                             }
-                            if (_model.placePickerValue == FFPlace()) {
-                              return;
-                            }
                           },
                           textCapitalization: TextCapitalization.words,
                           obscureText: false,
                           decoration: InputDecoration(
-                            labelText: 'Nom',
+                            labelText: FFLocalizations.of(context).getText('info_profil_name'),
                             labelStyle: FlutterFlowTheme.of(context)
                                 .labelMedium
                                 .override(
@@ -451,14 +500,11 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                             if (_model.uploadedFileUrl_uploadData1mc.isEmpty) {
                               return;
                             }
-                            if (_model.placePickerValue == FFPlace()) {
-                              return;
-                            }
                           },
                           textCapitalization: TextCapitalization.words,
                           obscureText: false,
                           decoration: InputDecoration(
-                            labelText: 'Pseudo',
+                            labelText: FFLocalizations.of(context).getText('info_profil_pseudo'),
                             labelStyle: FlutterFlowTheme.of(context)
                                 .labelMedium
                                 .override(
@@ -570,6 +616,10 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                         child: TextFormField(
                           controller: _model.cityfieldTextController,
                           focusNode: _model.cityfieldFocusNode,
+                          // Commune choisie dans la liste officielle (évite
+                          // les fautes et distingue les homonymes).
+                          readOnly: true,
+                          onTap: _pickCommune,
                           onFieldSubmitted: (_) async {
                             if (_model.formKey.currentState == null ||
                                 !_model.formKey.currentState!.validate()) {
@@ -578,14 +628,11 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                             if (_model.uploadedFileUrl_uploadData1mc.isEmpty) {
                               return;
                             }
-                            if (_model.placePickerValue == FFPlace()) {
-                              return;
-                            }
                           },
                           textCapitalization: TextCapitalization.words,
                           obscureText: false,
                           decoration: InputDecoration(
-                            labelText: 'Ville',
+                            labelText: FFLocalizations.of(context).getText('info_profil_city'),
                             labelStyle: FlutterFlowTheme.of(context)
                                 .labelMedium
                                 .override(
@@ -657,6 +704,31 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                                 .secondaryBackground,
                             contentPadding: EdgeInsetsDirectional.fromSTEB(
                                 20.0, 24.0, 0.0, 24.0),
+                            suffixIcon: InkWell(
+                              onTap: _isLocating ? null : _detectLocation,
+                              child: Padding(
+                                padding: EdgeInsets.all(12.0),
+                                child: _isLocating
+                                    ? SizedBox(
+                                        width: 20.0,
+                                        height: 20.0,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.0,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            FlutterFlowTheme.of(context)
+                                                .primary,
+                                          ),
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.my_location,
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        size: 22.0,
+                                      ),
+                              ),
+                            ),
                           ),
                           style:
                               FlutterFlowTheme.of(context).bodyMedium.override(
@@ -691,57 +763,64 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                           ],
                         ),
                       ),
+                      // Nom de la ville du jeu « Ma ville ».
                       Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
-                        child: FlutterFlowPlacePicker(
-                          iOSGoogleMapsApiKey:
-                              'AIzaSyARN3rHCR6fFzpI9_71DDVqNZuk-45iiFw',
-                          androidGoogleMapsApiKey:
-                              'AIzaSyBd3atkaZ7tYjXtL2kcEVZXnL1RU1BKDDk',
-                          webGoogleMapsApiKey:
-                              'AIzaSyCOH4ctmX8SnE3MiqHdoonw0VQtLynwIx0',
-                          onSelect: (place) async {
-                            safeSetState(() => _model.placePickerValue = place);
-                          },
-                          defaultText: 'Select Location',
-                          icon: Icon(
-                            Icons.place,
-                            color: FlutterFlowTheme.of(context).primaryText,
-                            size: 16.0,
-                          ),
-                          buttonOptions: FFButtonOptions(
-                            width: 350.0,
-                            height: 50.0,
-                            color: FlutterFlowTheme.of(context).primary,
-                            textStyle: FlutterFlowTheme.of(context)
-                                .titleSmall
-                                .override(
-                                  font: GoogleFonts.readexPro(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .fontStyle,
-                                  ),
-                                  color:
-                                      FlutterFlowTheme.of(context).primaryText,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .titleSmall
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .titleSmall
-                                      .fontStyle,
-                                ),
-                            elevation: 0.0,
-                            borderSide: BorderSide(
-                              color: Colors.transparent,
-                              width: 1.0,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                            20.0, 0.0, 20.0, 16.0),
+                        child: TextFormField(
+                          controller: _model.gameCityfieldTextController,
+                          focusNode: _model.gameCityfieldFocusNode,
+                          textCapitalization: TextCapitalization.words,
+                          maxLength: 30,
+                          decoration: InputDecoration(
+                            labelText: FFLocalizations.of(context)
+                                .getText('city_name_label'),
+                            hintText: FFLocalizations.of(context)
+                                .getText('city_name_hint'),
+                            helperText: FFLocalizations.of(context)
+                                .getText('city_name_helper'),
+                            counterText: '',
+                            labelStyle: FlutterFlowTheme.of(context).labelMedium,
+                            hintStyle: FlutterFlowTheme.of(context).labelMedium,
+                            prefixIcon: Icon(Icons.location_city,
+                                color: FlutterFlowTheme.of(context).primary),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: FlutterFlowTheme.of(context).alternate,
+                                width: 2.0,
+                              ),
+                              borderRadius: BorderRadius.circular(8.0),
                             ),
-                            borderRadius: BorderRadius.circular(8.0),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: FlutterFlowTheme.of(context).primary,
+                                width: 2.0,
+                              ),
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: FlutterFlowTheme.of(context).error,
+                                width: 2.0,
+                              ),
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: FlutterFlowTheme.of(context).error,
+                                width: 2.0,
+                              ),
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            filled: true,
+                            fillColor: FlutterFlowTheme.of(context)
+                                .secondaryBackground,
+                            contentPadding: EdgeInsetsDirectional.fromSTEB(
+                                20.0, 24.0, 0.0, 24.0),
                           ),
+                          style: FlutterFlowTheme.of(context).bodyMedium,
+                          validator: _model.gameCityfieldTextControllerValidator
+                              .asValidator(context),
                         ),
                       ),
                       Padding(
@@ -756,9 +835,6 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                               return;
                             }
                             if (_model.uploadedFileUrl_uploadData1mc.isEmpty) {
-                              return;
-                            }
-                            if (_model.placePickerValue == FFPlace()) {
                               return;
                             }
                           },
@@ -873,22 +949,13 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                           ],
                         ),
                       ),
-                      Align(
-                        alignment: AlignmentDirectional(0.0, 0.05),
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 24.0, 0.0, 0.0),
-                          child: FFButtonWidget(
-                            onPressed: () async {
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                            20.0, 24.0, 20.0, 0.0),
+                        child: FFButtonWidget(
+                          onPressed: () async {
                               if (_model.formKey.currentState == null ||
                                   !_model.formKey.currentState!.validate()) {
-                                return;
-                              }
-                              if (_model
-                                      .uploadedFileUrl_uploadData1mc.isEmpty) {
-                                return;
-                              }
-                              if (_model.placePickerValue == FFPlace()) {
                                 return;
                               }
 
@@ -897,19 +964,32 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                                 displayName:
                                     _model.namefieldTextController.text,
                                 biographie: _model.myBioTextController.text,
-                                uid: informationProfilUsersRecord?.uid,
-                                photoUrl: _model.uploadedFileUrl_uploadData1mc,
-                                city: informationProfilUsersRecord?.city,
+                                uid: currentUserUid,
+                                photoUrl: _model
+                                        .uploadedFileUrl_uploadData1mc
+                                        .isNotEmpty
+                                    ? _model.uploadedFileUrl_uploadData1mc
+                                    : currentUserPhoto,
                                 cityname:
-                                    informationProfilUsersRecord?.cityname,
+                                    _model.cityfieldTextController.text,
+                                cityInsee: _commune?.insee,
+                                cityPostcode: _commune?.postcode,
+                                city: _commune?.lat != null
+                                    ? ff_latlng.LatLng(
+                                        _commune!.lat!, _commune!.lng!)
+                                    : null,
+                                gameCityName: _model
+                                    .gameCityfieldTextController.text
+                                    .trim(),
                               ));
 
-                              context.pushNamed(HomePageWidget.routeName);
+                              context.goNamedAuth(
+                                  CityPageWidget.routeName, context.mounted);
                             },
-                            text: 'Valider',
+                            text: FFLocalizations.of(context).getText('info_profil_validate'),
                             options: FFButtonOptions(
-                              width: 270.0,
-                              height: 50.0,
+                              width: double.infinity,
+                              height: 52.0,
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 0.0, 0.0, 0.0),
                               iconPadding: EdgeInsetsDirectional.fromSTEB(
@@ -945,8 +1025,8 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -957,3 +1037,4 @@ class _InformationProfilWidgetState extends State<InformationProfilWidget> {
     );
   }
 }
+

@@ -28,6 +28,9 @@ class EditProfileModel extends FlutterFlowModel<EditProfileWidget> {
   FocusNode? textFieldFocusNode4;
   TextEditingController? textController4;
   String? Function(BuildContext, String?)? textController4Validator;
+  // State field(s) for le nom de la ville du jeu « Ma ville ».
+  FocusNode? gameCityFocusNode;
+  TextEditingController? gameCityTextController;
 
   @override
   void initState(BuildContext context) {}
@@ -45,5 +48,8 @@ class EditProfileModel extends FlutterFlowModel<EditProfileWidget> {
 
     textFieldFocusNode4?.dispose();
     textController4?.dispose();
+
+    gameCityFocusNode?.dispose();
+    gameCityTextController?.dispose();
   }
 }

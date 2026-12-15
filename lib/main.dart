@@ -1,6 +1,8 @@
 import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -8,11 +10,14 @@ import 'auth/firebase_auth/firebase_user_provider.dart';
 import 'auth/firebase_auth/auth_util.dart';
 
 import 'backend/push_notifications/push_notifications_util.dart';
+import 'backend/push_notifications/notification_service.dart';
 import 'backend/firebase/firebase_config.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'flutter_flow/internationalization.dart';
+import 'flutter_flow/force_update_gate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'components/liquid_nav_bar.dart';
 import 'index.dart';
 
 void main() async {
@@ -21,8 +26,16 @@ void main() async {
   usePathUrlStrategy();
 
   await initFirebase();
+  await NotificationService.initialize();
+
+  if (kIsWeb) {
+    try {
+      await FirebaseAuth.instance.getRedirectResult();
+    } catch (_) {}
+  }
 
   await FlutterFlowTheme.initialize();
+  await FFLocalizations.initialize();
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
@@ -52,7 +65,8 @@ class MyAppScrollBehavior extends MaterialScrollBehavior {
 }
 
 class _MyAppState extends State<MyApp> {
-  Locale? _locale;
+  // Français par défaut ; la langue choisie dans le profil est mémorisée.
+  Locale? _locale = FFLocalizations.getStoredLocale() ?? const Locale('fr');
 
   ThemeMode _themeMode = FlutterFlowTheme.themeMode;
 
@@ -102,6 +116,7 @@ class _MyAppState extends State<MyApp> {
 
   void setLocale(String language) {
     safeSetState(() => _locale = createLocale(language));
+    FFLocalizations.storeLocale(language);
   }
 
   void setThemeMode(ThemeMode mode) => safeSetState(() {
@@ -115,6 +130,8 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       title: 'Citzen Eyes',
       scrollBehavior: MyAppScrollBehavior(),
+      builder: (context, child) =>
+          ForceUpdateGate(child: child ?? const SizedBox.shrink()),
       localizationsDelegates: [
         FFLocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,
@@ -126,6 +143,10 @@ class _MyAppState extends State<MyApp> {
       locale: _locale,
       supportedLocales: const [
         Locale('fr'),
+        Locale('en'),
+        Locale('es'),
+        Locale('pt'),
+        Locale('ar'),
       ],
       theme: ThemeData(
         brightness: Brightness.light,
@@ -172,65 +193,45 @@ class _NavBarPageState extends State<NavBarPage> {
   @override
   Widget build(BuildContext context) {
     final tabs = {
+      // L'onglet du jeu (« Ma ville ») est remplacé par « Mon espace ».
       'HomePage': HomePageWidget(),
       'MapPage': MapPageWidget(),
-      'NewsPage': NewsPageWidget(),
+      'MySpacePage': MySpacePageWidget(),
       'ProfilePage': ProfilePageWidget(),
     };
     final currentIndex = tabs.keys.toList().indexOf(_currentPageName);
 
     return Scaffold(
       resizeToAvoidBottomInset: !widget.disableResizeToAvoidBottomInset,
+      extendBody: true,
       body: _currentPage ?? tabs[_currentPageName],
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: LiquidNavBar(
         currentIndex: currentIndex,
         onTap: (i) => safeSetState(() {
           _currentPage = null;
           _currentPageName = tabs.keys.toList()[i];
         }),
-        backgroundColor: FlutterFlowTheme.of(context).primary,
-        selectedItemColor: FlutterFlowTheme.of(context).alternate,
-        unselectedItemColor: FlutterFlowTheme.of(context).primaryText,
-        showSelectedLabels: true,
-        showUnselectedLabels: false,
-        type: BottomNavigationBarType.fixed,
-        items: <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.home,
-              size: 24.0,
-            ),
-            label: 'Home',
-            tooltip: '',
+        items: [
+          LiquidNavItem(
+            icon: Icons.home_outlined,
+            activeIcon: Icons.home,
+            label: FFLocalizations.of(context).getText('nav_home'),
           ),
-          BottomNavigationBarItem(
-            icon: FaIcon(
-              FontAwesomeIcons.mapMarkerAlt,
-              size: 24.0,
-            ),
-            label: 'Map',
-            tooltip: '',
+          LiquidNavItem(
+            icon: Icons.map_outlined,
+            activeIcon: Icons.map,
+            label: FFLocalizations.of(context).getText('nav_map'),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.newspaper,
-              size: 24.0,
-            ),
-            label: 'Actualités',
-            tooltip: '',
+          LiquidNavItem(
+            icon: Icons.folder_shared_outlined,
+            activeIcon: Icons.folder_shared,
+            label: FFLocalizations.of(context).getText('nav_myspace'),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.account_circle_outlined,
-              size: 24.0,
-            ),
-            activeIcon: Icon(
-              Icons.account_circle_sharp,
-              size: 24.0,
-            ),
-            label: 'Profil',
-            tooltip: '',
-          )
+          LiquidNavItem(
+            icon: Icons.person_outline,
+            activeIcon: Icons.person,
+            label: FFLocalizations.of(context).getText('nav_profile'),
+          ),
         ],
       ),
     );

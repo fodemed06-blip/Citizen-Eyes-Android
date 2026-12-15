@@ -13,17 +13,19 @@ class APIArticlesCall {
   static Future<ApiCallResponse> call({
     String? selectedQuery = 'Politique',
     String? initialValue = 'France',
+    String? hl = 'fr',
+    String? gl = 'FR',
+    String? ceid = 'FR:fr',
   }) async {
     return ApiManager.instance.makeApiCall(
       callName: 'API Articles',
-      apiUrl: 'https://gnews.io/api/v4/search',
+      apiUrl: 'https://api.rss2json.com/v1/api.json',
       callType: ApiCallType.GET,
       headers: {},
       params: {
-        'q': selectedQuery,
-        'lang': "fr",
-        'token': "04b1c3379368fcb13c434461cb3d0c99",
-        'max': "10",
+        'rss_url':
+            'https://news.google.com/rss/search?q=$selectedQuery&hl=$hl&gl=$gl&ceid=$ceid',
+        'count': '10',
       },
       returnBody: true,
       encodeBodyUtf8: false,
@@ -36,13 +38,45 @@ class APIArticlesCall {
 
   static int? nbArticles(dynamic response) => castToType<int>(getJsonField(
         response,
-        r'''$.totalArticles''',
+        r'''$.feed.totalItems''',
       ));
+}
+
+class APIYoutubeVideosCall {
+  static Future<ApiCallResponse> call({
+    String? query = 'urbanisme',
+    String? relevanceLanguage = 'fr',
+    String? regionCode = 'FR',
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'API Youtube Videos',
+      apiUrl: 'https://www.googleapis.com/youtube/v3/search',
+      callType: ApiCallType.GET,
+      headers: {},
+      params: {
+        'part': 'snippet',
+        'type': 'video',
+        'order': 'date',
+        'maxResults': '10',
+        'q': query,
+        'relevanceLanguage': relevanceLanguage,
+        'regionCode': regionCode,
+        'key': 'AIzaSyDW2B8w8uHdkO4RjAqpQZfAxN75QOx_j-I',
+      },
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: true,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
 }
 
 class APIAirQualityCall {
   static Future<ApiCallResponse> call({
     String? cityName = 'Maurepas',
+    String? lang = 'fr',
   }) async {
     return ApiManager.instance.makeApiCall(
       callName: 'API AirQuality',
@@ -52,7 +86,7 @@ class APIAirQualityCall {
       params: {
         'q': cityName,
         'key': "3e2155a702974e288f0172756252009",
-        'lang': "fr",
+        'lang': lang,
       },
       returnBody: true,
       encodeBodyUtf8: false,

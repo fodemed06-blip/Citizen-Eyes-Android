@@ -9,6 +9,7 @@ class ProfilePageModel extends FlutterFlowModel<ProfilePageWidget> {
   bool isDataUploading_uploadData97n = false;
   FFUploadedFile uploadedLocalFile_uploadData97n =
       FFUploadedFile(bytes: Uint8List.fromList([]), originalFilename: '');
+  String uploadedFileUrl_uploadData97n = '';
 
   // State field(s) for TabBar widget.
   TabController? tabBarController;
