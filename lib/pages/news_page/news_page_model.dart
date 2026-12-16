@@ -1,3 +1,4 @@
+import '/backend/api_requests/api_calls.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/index.dart';
@@ -10,6 +11,10 @@ class NewsPageModel extends FlutterFlowModel<NewsPageWidget> {
   String selectedquery = 'Politique';
 
   String initialvalue = 'France';
+
+  // Cached futures — prevents re-firing on every setState
+  Future<ApiCallResponse>? articlesChipsFuture;
+  Future<ApiCallResponse>? articlesSearchFuture;
 
   ///  State fields for stateful widgets in this page.
 

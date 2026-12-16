@@ -14,6 +14,14 @@ import 'schema/reportings_record.dart';
 import 'schema/comments_record.dart';
 import 'schema/my_reportings_record.dart';
 import 'schema/report_post_record.dart';
+import 'schema/announcements_record.dart';
+import 'schema/announcement_responses_record.dart';
+import 'schema/rewards_record.dart';
+import 'schema/redemptions_record.dart';
+import 'schema/city_news_record.dart';
+import 'schema/city_events_record.dart';
+import 'schema/city_pages_record.dart';
+import 'schema/sport_meetups_record.dart';
 
 export 'dart:async' show StreamSubscription;
 export 'package:cloud_firestore/cloud_firestore.dart' hide Order;
@@ -31,6 +39,14 @@ export 'schema/reportings_record.dart';
 export 'schema/comments_record.dart';
 export 'schema/my_reportings_record.dart';
 export 'schema/report_post_record.dart';
+export 'schema/announcements_record.dart';
+export 'schema/announcement_responses_record.dart';
+export 'schema/rewards_record.dart';
+export 'schema/redemptions_record.dart';
+export 'schema/city_news_record.dart';
+export 'schema/city_events_record.dart';
+export 'schema/city_pages_record.dart';
+export 'schema/sport_meetups_record.dart';
 
 /// Functions to query UsersRecords (as a Stream and as a Future).
 Future<int> queryUsersRecordCount({
@@ -380,6 +396,158 @@ Future<List<ReportPostRecord>> queryReportPostRecordOnce({
       singleRecord: singleRecord,
     );
 
+/// Functions to query AnnouncementsRecords (as a Stream and as a Future).
+Future<int> queryAnnouncementsRecordCount({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+}) =>
+    queryCollectionCount(
+      AnnouncementsRecord.collection,
+      queryBuilder: queryBuilder,
+      limit: limit,
+    );
+
+Stream<List<AnnouncementsRecord>> queryAnnouncementsRecord({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollection(
+      AnnouncementsRecord.collection,
+      AnnouncementsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+Future<List<AnnouncementsRecord>> queryAnnouncementsRecordOnce({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollectionOnce(
+      AnnouncementsRecord.collection,
+      AnnouncementsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+/// Functions to query AnnouncementResponsesRecords (as a Stream and as a Future).
+Future<int> queryAnnouncementResponsesRecordCount({
+  DocumentReference? parent,
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+}) =>
+    queryCollectionCount(
+      AnnouncementResponsesRecord.collection(parent),
+      queryBuilder: queryBuilder,
+      limit: limit,
+    );
+
+Stream<List<AnnouncementResponsesRecord>> queryAnnouncementResponsesRecord({
+  DocumentReference? parent,
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollection(
+      AnnouncementResponsesRecord.collection(parent),
+      AnnouncementResponsesRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+Future<List<AnnouncementResponsesRecord>>
+    queryAnnouncementResponsesRecordOnce({
+  DocumentReference? parent,
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+        queryCollectionOnce(
+          AnnouncementResponsesRecord.collection(parent),
+          AnnouncementResponsesRecord.fromSnapshot,
+          queryBuilder: queryBuilder,
+          limit: limit,
+          singleRecord: singleRecord,
+        );
+
+/// Functions to query RewardsRecords (as a Stream and as a Future).
+Future<int> queryRewardsRecordCount({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+}) =>
+    queryCollectionCount(
+      RewardsRecord.collection,
+      queryBuilder: queryBuilder,
+      limit: limit,
+    );
+
+Stream<List<RewardsRecord>> queryRewardsRecord({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollection(
+      RewardsRecord.collection,
+      RewardsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+Future<List<RewardsRecord>> queryRewardsRecordOnce({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollectionOnce(
+      RewardsRecord.collection,
+      RewardsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+/// Functions to query RedemptionsRecords (as a Stream and as a Future).
+Future<int> queryRedemptionsRecordCount({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+}) =>
+    queryCollectionCount(
+      RedemptionsRecord.collection,
+      queryBuilder: queryBuilder,
+      limit: limit,
+    );
+
+Stream<List<RedemptionsRecord>> queryRedemptionsRecord({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollection(
+      RedemptionsRecord.collection,
+      RedemptionsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
+Future<List<RedemptionsRecord>> queryRedemptionsRecordOnce({
+  Query Function(Query)? queryBuilder,
+  int limit = -1,
+  bool singleRecord = false,
+}) =>
+    queryCollectionOnce(
+      RedemptionsRecord.collection,
+      RedemptionsRecord.fromSnapshot,
+      queryBuilder: queryBuilder,
+      limit: limit,
+      singleRecord: singleRecord,
+    );
+
 Future<int> queryCollectionCount(
   Query collection, {
   Query Function(Query)? queryBuilder,
@@ -543,4 +711,93 @@ Future maybeCreateUser(User user) async {
 Future updateUserDocument({String? email}) async {
   await currentUserDocument?.reference
       .update(createUsersRecordData(email: email));
+}
+
+/// Contenu municipal (accueil façon Neocity View), filtré par ville.
+/// `city` est la clé normalisée de la ville (voir `cityKey`), comparée au
+/// champ `city_key` écrit par la synchro (firebase/functions/city_feeds.js).
+Stream<List<CityNewsRecord>> queryCityNewsRecord({
+  required String city,
+  int limit = -1,
+}) =>
+    queryCollection(
+      CityNewsRecord.collection,
+      CityNewsRecord.fromSnapshot,
+      queryBuilder: (q) => q
+          .where('city_key', isEqualTo: city)
+          .orderBy('published_at', descending: true),
+      limit: limit,
+    );
+
+/// Événements à venir ou encore en cours (fin ≥ aujourd'hui 00h).
+/// On remonte de 90 jours pour attraper les événements sur plusieurs jours
+/// commencés avant aujourd'hui, puis on filtre et on limite côté client.
+Stream<List<CityEventsRecord>> queryCityEventsRecord({
+  required String city,
+  int limit = -1,
+}) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  return queryCollection(
+    CityEventsRecord.collection,
+    CityEventsRecord.fromSnapshot,
+    queryBuilder: (q) => q
+        .where('city_key', isEqualTo: city)
+        .where('start_at',
+            isGreaterThanOrEqualTo: today.subtract(const Duration(days: 90)))
+        .orderBy('start_at'),
+  ).map((events) {
+    final upcoming = events
+        .where((e) => !(e.endAt ?? e.startAt ?? today).isBefore(today))
+        .toList();
+    return limit > 0 ? upcoming.take(limit).toList() : upcoming;
+  });
+}
+
+Stream<List<CityPagesRecord>> queryCityPagesRecord({
+  required String city,
+  required String theme,
+}) =>
+    queryCollection(
+      CityPagesRecord.collection,
+      CityPagesRecord.fromSnapshot,
+      queryBuilder: (q) => q
+          .where('city_key', isEqualTo: city)
+          .where('theme', isEqualTo: theme)
+          .orderBy('order'),
+    );
+
+/// Sessions sportives à venir d'une ville (rendez-vous entre habitants).
+/// Index composite requis : city_key ↑, starts_at ↑ (firestore.indexes.json).
+Stream<List<SportMeetupsRecord>> querySportMeetupsRecord({
+  required String city,
+}) =>
+    SportMeetupsRecord.collection
+        .where('city_key', isEqualTo: city)
+        .where('starts_at',
+            isGreaterThanOrEqualTo: DateTime.now()
+                .subtract(const Duration(hours: 2)))
+        .orderBy('starts_at')
+        .limit(30)
+        .snapshots()
+        .map((s) => s.docs.map(SportMeetupsRecord.fromSnapshot).toList());
+
+/// Inscrit ([join] vrai) ou désinscrit l'utilisateur [uid] d'une session.
+/// Transaction : on relit le nombre d'inscrits pour ne pas dépasser le max.
+/// Renvoie faux si la session est complète.
+Future<bool> setSportMeetupParticipation(
+    DocumentReference ref, String uid, bool join) {
+  return FirebaseFirestore.instance.runTransaction((tx) async {
+    final snap = await tx.get(ref);
+    final m = SportMeetupsRecord.fromSnapshot(snap);
+    final already = m.participants.contains(uid);
+    if (join == already) return true;
+    if (join && m.isFull) return false;
+    tx.update(ref, {
+      'participants': join
+          ? FieldValue.arrayUnion([uid])
+          : FieldValue.arrayRemove([uid]),
+    });
+    return true;
+  });
 }

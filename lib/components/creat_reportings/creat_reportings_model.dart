@@ -15,6 +15,7 @@ class CreatReportingsModel extends FlutterFlowModel<CreatReportingsWidget> {
 
   bool isDataUploading_uploadDataMc = false;
   List<FFUploadedFile> uploadedLocalFiles_uploadDataMc = [];
+  List<FFUploadedFile> uploadedLocalVideoFiles = [];
 
   // State field(s) for PlacePicker widget.
   FFPlace placePickerValue = FFPlace();

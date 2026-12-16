@@ -53,6 +53,18 @@ class InformationProfilModel extends FlutterFlowModel<InformationProfilWidget> {
     return null;
   }
 
+  // State field(s) for gameCityfield widget (nom de la ville du jeu).
+  FocusNode? gameCityfieldFocusNode;
+  TextEditingController? gameCityfieldTextController;
+  String? Function(BuildContext, String?)? gameCityfieldTextControllerValidator;
+  String? _gameCityfieldTextControllerValidator(
+      BuildContext context, String? val) {
+    if (val == null || val.trim().isEmpty) {
+      return FFLocalizations.of(context).getText('city_name_required');
+    }
+    return null;
+  }
+
   // State field(s) for PlacePicker widget.
   FFPlace placePickerValue = FFPlace();
   // State field(s) for myBio widget.
@@ -60,10 +72,6 @@ class InformationProfilModel extends FlutterFlowModel<InformationProfilWidget> {
   TextEditingController? myBioTextController;
   String? Function(BuildContext, String?)? myBioTextControllerValidator;
   String? _myBioTextControllerValidator(BuildContext context, String? val) {
-    if (val == null || val.isEmpty) {
-      return 'Veuillez remplir le champ \"Votre biographie\"';
-    }
-
     return null;
   }
 
@@ -72,6 +80,7 @@ class InformationProfilModel extends FlutterFlowModel<InformationProfilWidget> {
     namefieldTextControllerValidator = _namefieldTextControllerValidator;
     pseudofieldTextControllerValidator = _pseudofieldTextControllerValidator;
     cityfieldTextControllerValidator = _cityfieldTextControllerValidator;
+    gameCityfieldTextControllerValidator = _gameCityfieldTextControllerValidator;
     myBioTextControllerValidator = _myBioTextControllerValidator;
   }
 
@@ -85,6 +94,9 @@ class InformationProfilModel extends FlutterFlowModel<InformationProfilWidget> {
 
     cityfieldFocusNode?.dispose();
     cityfieldTextController?.dispose();
+
+    gameCityfieldFocusNode?.dispose();
+    gameCityfieldTextController?.dispose();
 
     myBioFocusNode?.dispose();
     myBioTextController?.dispose();

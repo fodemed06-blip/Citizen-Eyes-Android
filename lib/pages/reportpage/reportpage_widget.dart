@@ -27,6 +27,18 @@ class ReportpageWidget extends StatefulWidget {
 class _ReportpageWidgetState extends State<ReportpageWidget> {
   late ReportpageModel _model;
 
+  /// Motif du signalement. « child_safety » est traité en priorité
+  /// (normes de sécurité des enfants, voir firebase/public/child-safety.html).
+  String? _category;
+  static const _categories = [
+    ('child_safety', '🚨 Mise en danger ou exploitation d\'un enfant'),
+    ('inappropriate', 'Contenu choquant ou inapproprié'),
+    ('harassment', 'Harcèlement ou propos haineux'),
+    ('personal_data', 'Données personnelles exposées'),
+    ('spam', 'Faux signalement ou spam'),
+    ('other', 'Autre'),
+  ];
+
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
@@ -117,6 +129,43 @@ class _ReportpageWidgetState extends State<ReportpageWidget> {
                               .fontStyle,
                         ),
                   ),
+                  const SizedBox(height: 12),
+                  Text('Motif',
+                      style: GoogleFonts.readexPro(
+                          fontSize: 14, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (id, label) in _categories)
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _category == id,
+                          selectedColor: id == 'child_safety'
+                              ? const Color(0xFFFDECEC)
+                              : FlutterFlowTheme.of(context).accent1,
+                          onSelected: (_) => setState(() => _category = id),
+                        ),
+                    ],
+                  ),
+                  if (_category == 'child_safety')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: InkWell(
+                        onTap: () => launchURL(
+                            'https://furbanit-bjohhe.web.app/child-safety.html'),
+                        child: Text(
+                          'Ce signalement est traité en priorité. En cas de danger '
+                          'immédiat pour un enfant, appelez le 17 ou le 119. '
+                          'Voir nos normes de sécurité des enfants.',
+                          style: GoogleFonts.readexPro(
+                              fontSize: 12,
+                              color: const Color(0xFFB91C1C),
+                              decoration: TextDecoration.underline),
+                        ),
+                      ),
+                    ),
                   Column(
                     mainAxisSize: MainAxisSize.max,
                     children: [
@@ -332,6 +381,8 @@ class _ReportpageWidgetState extends State<ReportpageWidget> {
                           ...mapToFirestore(
                             {
                               'created_at': FieldValue.serverTimestamp(),
+                              'category': _category ?? 'other',
+                              'priority': _category == 'child_safety',
                             },
                           ),
                         });

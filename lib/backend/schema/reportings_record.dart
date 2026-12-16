@@ -77,6 +77,31 @@ class ReportingsRecord extends FirestoreRecord {
   int get numComment => _numComment ?? 0;
   bool hasNumComment() => _numComment != null;
 
+  // "validation_status" field.
+  String? _validationStatus;
+  String get validationStatus => _validationStatus ?? 'pending';
+  bool hasValidationStatus() => _validationStatus != null;
+
+  // "points_awarded" field.
+  bool? _pointsAwarded;
+  bool get pointsAwarded => _pointsAwarded ?? false;
+  bool hasPointsAwarded() => _pointsAwarded != null;
+
+  // "points_awarded_at" field.
+  DateTime? _pointsAwardedAt;
+  DateTime? get pointsAwardedAt => _pointsAwardedAt;
+  bool hasPointsAwardedAt() => _pointsAwardedAt != null;
+
+  // "confirmations" field.
+  List<DocumentReference>? _confirmations;
+  List<DocumentReference> get confirmations => _confirmations ?? const [];
+  bool hasConfirmations() => _confirmations != null;
+
+  // "num_confirmations" field.
+  int? _numConfirmations;
+  int get numConfirmations => _numConfirmations ?? 0;
+  bool hasNumConfirmations() => _numConfirmations != null;
+
   void _initializeFields() {
     _title = snapshotData['title'] as String?;
     _description = snapshotData['description'] as String?;
@@ -90,6 +115,11 @@ class ReportingsRecord extends FirestoreRecord {
     _likes = getDataList(snapshotData['likes']);
     _numLikes = castToType<int>(snapshotData['num_likes']);
     _numComment = castToType<int>(snapshotData['num_comment']);
+    _validationStatus = snapshotData['validation_status'] as String?;
+    _pointsAwarded = snapshotData['points_awarded'] as bool?;
+    _pointsAwardedAt = snapshotData['points_awarded_at'] as DateTime?;
+    _confirmations = getDataList(snapshotData['confirmations']);
+    _numConfirmations = castToType<int>(snapshotData['num_confirmations']);
   }
 
   static CollectionReference get collection =>
@@ -207,6 +237,10 @@ Map<String, dynamic> createReportingsRecordData({
   String? dropdownReport,
   int? numLikes,
   int? numComment,
+  String? validationStatus,
+  bool? pointsAwarded,
+  DateTime? pointsAwardedAt,
+  int? numConfirmations,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -219,6 +253,10 @@ Map<String, dynamic> createReportingsRecordData({
       'dropdownReport': dropdownReport,
       'num_likes': numLikes,
       'num_comment': numComment,
+      'validation_status': validationStatus,
+      'points_awarded': pointsAwarded,
+      'points_awarded_at': pointsAwardedAt,
+      'num_confirmations': numConfirmations,
     }.withoutNulls,
   );
 
@@ -242,7 +280,12 @@ class ReportingsRecordDocumentEquality implements Equality<ReportingsRecord> {
         e1?.dropdownReport == e2?.dropdownReport &&
         listEquality.equals(e1?.likes, e2?.likes) &&
         e1?.numLikes == e2?.numLikes &&
-        e1?.numComment == e2?.numComment;
+        e1?.numComment == e2?.numComment &&
+        e1?.validationStatus == e2?.validationStatus &&
+        e1?.pointsAwarded == e2?.pointsAwarded &&
+        e1?.pointsAwardedAt == e2?.pointsAwardedAt &&
+        listEquality.equals(e1?.confirmations, e2?.confirmations) &&
+        e1?.numConfirmations == e2?.numConfirmations;
   }
 
   @override
@@ -258,7 +301,12 @@ class ReportingsRecordDocumentEquality implements Equality<ReportingsRecord> {
         e?.dropdownReport,
         e?.likes,
         e?.numLikes,
-        e?.numComment
+        e?.numComment,
+        e?.validationStatus,
+        e?.pointsAwarded,
+        e?.pointsAwardedAt,
+        e?.confirmations,
+        e?.numConfirmations,
       ]);
 
   @override

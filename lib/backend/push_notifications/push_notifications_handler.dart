@@ -122,6 +122,7 @@ final parametersBuilderMap =
   'EditProfile': ParameterData.none(),
   'MapPagemodel': ParameterData.none(),
   'NewsPage': ParameterData.none(),
+  'CityPage': ParameterData.none(),
   'ProfilePage': ParameterData.none(),
   'UpdateReportings': (data) async => ParameterData(
         allParams: {
@@ -157,6 +158,12 @@ final parametersBuilderMap =
   'RankingPage': (data) async => ParameterData(
         allParams: {
           'rank': getParameter<int>(data, 'rank'),
+        },
+      ),
+  'AnnouncementResponse': (data) async => ParameterData(
+        allParams: {
+          'announcementRef':
+              getParameter<DocumentReference>(data, 'announcementRef'),
         },
       ),
 };

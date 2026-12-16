@@ -1,8 +1,7 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/backend.dart';
+import '/components/translatable_text.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
-import '/flutter_flow/flutter_flow_icon_button.dart';
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:async';
@@ -11,11 +10,10 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart'
     as smooth_page_indicator;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:video_player/video_player.dart';
 import 'reportings_details_model.dart';
 export 'reportings_details_model.dart';
 
-/// Améliore moi le design de cette page de détails de signalement, mets le
-/// dans le même ordre que j'ai mis
 class ReportingsDetailsWidget extends StatefulWidget {
   const ReportingsDetailsWidget({
     super.key,
@@ -37,21 +35,23 @@ class _ReportingsDetailsWidgetState extends State<ReportingsDetailsWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  static const _primaryGreen = Color(0xFF2D6A4F);
+  static const _lightBg = Color(0xFFF0F5F2);
+  static const _cardBg = Colors.white;
+  static const _tagBg = Color(0xFFE8F5EF);
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => ReportingsDetailsModel());
-
     _model.textFieldCommentTextController ??= TextEditingController();
     _model.textFieldCommentFocusNode ??= FocusNode();
-
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
   @override
   void dispose() {
     _model.dispose();
-
     super.dispose();
   }
 
@@ -60,1210 +60,753 @@ class _ReportingsDetailsWidgetState extends State<ReportingsDetailsWidget> {
     return StreamBuilder<ReportingsRecord>(
       stream: ReportingsRecord.getDocument(widget.refReportings!),
       builder: (context, snapshot) {
-        // Customize what your widget looks like when it's loading.
         if (!snapshot.hasData) {
           return Scaffold(
-            backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+            backgroundColor: _lightBg,
             body: Center(
-              child: SizedBox(
-                width: 50.0,
-                height: 50.0,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    FlutterFlowTheme.of(context).primary,
-                  ),
-                ),
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryGreen),
               ),
             ),
           );
         }
 
-        final reportingsDetailsReportingsRecord = snapshot.data!;
+        final record = snapshot.data!;
 
         return Scaffold(
           key: scaffoldKey,
-          backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-          appBar: responsiveVisibility(
-            context: context,
-            tabletLandscape: false,
-            desktop: false,
-          )
-              ? AppBar(
-                  backgroundColor:
-                      FlutterFlowTheme.of(context).secondaryBackground,
-                  automaticallyImplyLeading: false,
-                  leading: InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      context.pop();
-                    },
-                    child: Icon(
-                      Icons.chevron_left_rounded,
-                      color: FlutterFlowTheme.of(context).primaryText,
-                      size: 32.0,
-                    ),
+          backgroundColor: _lightBg,
+          appBar: AppBar(
+            backgroundColor: _primaryGreen,
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            leading: GestureDetector(
+              onTap: () => context.pop(),
+              child: const Icon(
+                Icons.arrow_back_ios_new,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            title: Text(
+              FFLocalizations.of(context).getText('detail_title'),
+              style: GoogleFonts.outfit(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            centerTitle: true,
+            actions: [
+              GestureDetector(
+                onTap: () => context.pushNamed(
+                  ReportpageWidget.routeName,
+                  queryParameters: {
+                    'refreport': serializeParam(record, ParamType.Document),
+                  }.withoutNulls,
+                  extra: <String, dynamic>{'refreport': record},
+                ),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  title: Text(
-                    'Détail du signalement',
-                    style: FlutterFlowTheme.of(context).bodyLarge.override(
-                          font: GoogleFonts.readexPro(
-                            fontWeight: FlutterFlowTheme.of(context)
-                                .bodyLarge
-                                .fontWeight,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyLarge
-                                .fontStyle,
-                          ),
-                          letterSpacing: 0.0,
-                          fontWeight:
-                              FlutterFlowTheme.of(context).bodyLarge.fontWeight,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyLarge.fontStyle,
-                        ),
+                  child: const Icon(
+                    Icons.report_problem_outlined,
+                    color: Colors.white,
+                    size: 20,
                   ),
-                  actions: [
-                    FlutterFlowIconButton(
-                      borderRadius: 8.0,
-                      buttonSize: 40.0,
-                      fillColor: Color(0x009ED1BB),
-                      icon: Icon(
-                        Icons.report_problem,
-                        color: Color(0xFFFF0000),
-                        size: 24.0,
-                      ),
-                      onPressed: () async {
-                        context.pushNamed(
-                          ReportpageWidget.routeName,
-                          queryParameters: {
-                            'refreport': serializeParam(
-                              reportingsDetailsReportingsRecord,
-                              ParamType.Document,
-                            ),
-                          }.withoutNulls,
-                          extra: <String, dynamic>{
-                            'refreport': reportingsDetailsReportingsRecord,
-                          },
-                        );
-                      },
-                    ),
-                  ],
-                  centerTitle: false,
-                )
-              : null,
+                ),
+              ),
+            ],
+          ),
           body: SafeArea(
-            top: true,
+            top: false,
+            bottom: false,
             child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 32),
               child: Column(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
-                    child: Material(
-                      color: Colors.transparent,
-                      elevation: 2.0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Container(
-                        height: 250.0,
-                        decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).accent4,
-                          borderRadius: BorderRadius.circular(16.0),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: FlutterFlowTheme.of(context).accent4,
-                            borderRadius: BorderRadius.circular(12.0),
-                          ),
-                          child: Builder(
-                            builder: (context) {
-                              final image = reportingsDetailsReportingsRecord
-                                  .photosPath
-                                  .toList();
-
-                              return Stack(
-                                children: [
-                                  PageView.builder(
-                                    controller: _model.pageViewController ??=
-                                        PageController(
-                                            initialPage: max(
-                                                0, min(0, image.length - 1))),
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: image.length,
-                                    itemBuilder: (context, imageIndex) {
-                                      final imageItem = image[imageIndex];
-                                      return Align(
-                                        alignment:
-                                            AlignmentDirectional(0.0, -1.0),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            InkWell(
-                                              splashColor: Colors.transparent,
-                                              focusColor: Colors.transparent,
-                                              hoverColor: Colors.transparent,
-                                              highlightColor:
-                                                  Colors.transparent,
-                                              onTap: () async {
-                                                await Navigator.push(
-                                                  context,
-                                                  PageTransition(
-                                                    type:
-                                                        PageTransitionType.fade,
-                                                    child:
-                                                        FlutterFlowExpandedImageView(
-                                                      image: Image.network(
-                                                        valueOrDefault<String>(
-                                                          imageItem,
-                                                          'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png',
-                                                        ),
-                                                        fit: BoxFit.contain,
-                                                      ),
-                                                      allowRotation: false,
-                                                      tag: valueOrDefault<
-                                                          String>(
-                                                        imageItem,
-                                                        'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png' +
-                                                            '$imageIndex',
-                                                      ),
-                                                      useHeroAnimation: true,
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                              child: Hero(
-                                                tag: valueOrDefault<String>(
-                                                  imageItem,
-                                                  'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png' +
-                                                      '$imageIndex',
-                                                ),
-                                                transitionOnUserGestures: true,
-                                                child: ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          8.0),
-                                                  child: Image.network(
-                                                    valueOrDefault<String>(
-                                                      imageItem,
-                                                      'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png',
-                                                    ),
-                                                    height: 250.0,
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  Align(
-                                    alignment: AlignmentDirectional(0.0, 1.0),
-                                    child: Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          0.0, 0.0, 0.0, 16.0),
-                                      child: smooth_page_indicator
-                                          .SmoothPageIndicator(
-                                        controller: _model
-                                                .pageViewController ??=
-                                            PageController(
-                                                initialPage: max(0,
-                                                    min(0, image.length - 1))),
-                                        count: image.length,
-                                        axisDirection: Axis.horizontal,
-                                        onDotClicked: (i) async {
-                                          await _model.pageViewController!
-                                              .animateToPage(
-                                            i,
-                                            duration:
-                                                Duration(milliseconds: 500),
-                                            curve: Curves.ease,
-                                          );
-                                          safeSetState(() {});
-                                        },
-                                        effect:
-                                            smooth_page_indicator.SlideEffect(
-                                          spacing: 8.0,
-                                          radius: 8.0,
-                                          dotWidth: 8.0,
-                                          dotHeight: 8.0,
-                                          dotColor: FlutterFlowTheme.of(context)
-                                              .accent1,
-                                          activeDotColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .primary,
-                                          paintStyle: PaintingStyle.fill,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
-                    child: Material(
-                      color: Colors.transparent,
-                      elevation: 1.0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(16.0),
-                          topRight: Radius.circular(16.0),
-                        ),
-                      ),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(16.0),
-                            topRight: Radius.circular(16.0),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              5.0, 20.0, 5.0, 20.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    8.0, 0.0, 8.0, 0.0),
-                                child: Text(
-                                  reportingsDetailsReportingsRecord.title,
-                                  style: FlutterFlowTheme.of(context)
-                                      .headlineMedium
-                                      .override(
-                                        font: GoogleFonts.outfit(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .headlineMedium
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .headlineMedium
-                                                  .fontStyle,
-                                        ),
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .headlineMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineMedium
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    8.0, 0.0, 8.0, 0.0),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: FlutterFlowTheme.of(context).accent4,
-                                    borderRadius: BorderRadius.circular(20.0),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Text(
-                                      reportingsDetailsReportingsRecord
-                                          .dropdownReport,
-                                      style: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .override(
-                                            font: GoogleFonts.readexPro(
-                                              fontWeight: FontWeight.w600,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelMedium
-                                                      .fontStyle,
-                                            ),
-                                            color: FlutterFlowTheme.of(context)
-                                                .info,
-                                            letterSpacing: 0.0,
-                                            fontWeight: FontWeight.w600,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    8.0, 0.0, 8.0, 0.0),
-                                child: Text(
-                                  reportingsDetailsReportingsRecord.description,
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .override(
-                                        font: GoogleFonts.readexPro(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodyMedium
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodyMedium
-                                                  .fontStyle,
-                                        ),
-                                        color: FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ),
-                              Row(
-                                mainAxisSize: MainAxisSize.max,
-                                children: [
-                                  Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        8.0, 12.0, 8.0, 12.0),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: FlutterFlowTheme.of(context)
-                                            .accent4,
-                                        borderRadius:
-                                            BorderRadius.circular(20.0),
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(12.0),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            if (!reportingsDetailsReportingsRecord
-                                                .likes
-                                                .contains(currentUserReference))
-                                              InkWell(
-                                                splashColor: Colors.transparent,
-                                                focusColor: Colors.transparent,
-                                                hoverColor: Colors.transparent,
-                                                highlightColor:
-                                                    Colors.transparent,
-                                                onTap: () async {
-                                                  unawaited(
-                                                    () async {
-                                                      await widget
-                                                          .refReportings!
-                                                          .update({
-                                                        ...mapToFirestore(
-                                                          {
-                                                            'likes': FieldValue
-                                                                .arrayUnion([
-                                                              currentUserReference
-                                                            ]),
-                                                          },
-                                                        ),
-                                                      });
-                                                    }(),
-                                                  );
-                                                },
-                                                child: Icon(
-                                                  Icons.favorite_border,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                  size: 20.0,
-                                                ),
-                                              ),
-                                            if (reportingsDetailsReportingsRecord
-                                                .likes
-                                                .contains(currentUserReference))
-                                              InkWell(
-                                                splashColor: Colors.transparent,
-                                                focusColor: Colors.transparent,
-                                                hoverColor: Colors.transparent,
-                                                highlightColor:
-                                                    Colors.transparent,
-                                                onTap: () async {
-                                                  unawaited(
-                                                    () async {
-                                                      await widget
-                                                          .refReportings!
-                                                          .update({
-                                                        ...mapToFirestore(
-                                                          {
-                                                            'likes': FieldValue
-                                                                .arrayRemove([
-                                                              currentUserReference
-                                                            ]),
-                                                          },
-                                                        ),
-                                                      });
-                                                    }(),
-                                                  );
-                                                },
-                                                child: Icon(
-                                                  Icons.favorite,
-                                                  color: Color(0xFFFF0D00),
-                                                  size: 20.0,
-                                                ),
-                                              ),
-                                            Text(
-                                              formatNumber(
-                                                reportingsDetailsReportingsRecord
-                                                    .likes.length,
-                                                formatType: FormatType.compact,
-                                              ),
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .labelMedium
-                                                  .override(
-                                                    font: GoogleFonts.readexPro(
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 4.0)),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        8.0, 12.0, 8.0, 12.0),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: FlutterFlowTheme.of(context)
-                                            .accent4,
-                                        borderRadius:
-                                            BorderRadius.circular(20.0),
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(12.0),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Padding(
-                                              padding: EdgeInsetsDirectional
-                                                  .fromSTEB(0.0, 0.0, 5.0, 0.0),
-                                              child: InkWell(
-                                                splashColor: Colors.transparent,
-                                                focusColor: Colors.transparent,
-                                                hoverColor: Colors.transparent,
-                                                highlightColor:
-                                                    Colors.transparent,
-                                                onTap: () async {
-                                                  _model.showComment =
-                                                      !_model.showComment;
-                                                  safeSetState(() {});
-                                                },
-                                                child: Icon(
-                                                  Icons.comment,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                  size: 20.0,
-                                                ),
-                                              ),
-                                            ),
-                                            Text(
-                                              formatNumber(
-                                                reportingsDetailsReportingsRecord
-                                                    .numComment,
-                                                formatType: FormatType.compact,
-                                              ),
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .labelMedium
-                                                  .override(
-                                                    font: GoogleFonts.readexPro(
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 4.0)),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ].divide(SizedBox(width: 8.0)),
-                              ),
-                              if (_model.showComment)
-                                Material(
-                                  color: Colors.transparent,
-                                  elevation: 1.0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  child: Container(
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryBackground,
-                                      borderRadius: BorderRadius.circular(12.0),
-                                    ),
-                                    child: Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          4.0, 4.0, 4.0, 4.0),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Expanded(
-                                            child: TextFormField(
-                                              controller: _model
-                                                  .textFieldCommentTextController,
-                                              focusNode: _model
-                                                  .textFieldCommentFocusNode,
-                                              autofocus: true,
-                                              obscureText: false,
-                                              decoration: InputDecoration(
-                                                labelText:
-                                                    'Ajouter un commentaire...',
-                                                labelStyle: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font:
-                                                          GoogleFonts.readexPro(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                                hintStyle: FlutterFlowTheme.of(
-                                                        context)
-                                                    .bodyLarge
-                                                    .override(
-                                                      font:
-                                                          GoogleFonts.readexPro(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontStyle,
-                                                      ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyLarge
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyLarge
-                                                              .fontStyle,
-                                                    ),
-                                                enabledBorder:
-                                                    OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .alternate,
-                                                    width: 1.0,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.only(
-                                                    topLeft:
-                                                        Radius.circular(12.0),
-                                                    bottomLeft:
-                                                        Radius.circular(12.0),
-                                                  ),
-                                                ),
-                                                focusedBorder:
-                                                    OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                    color: Color(0x00000000),
-                                                    width: 1.0,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.only(
-                                                    topLeft:
-                                                        Radius.circular(12.0),
-                                                    bottomLeft:
-                                                        Radius.circular(12.0),
-                                                  ),
-                                                ),
-                                                errorBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                    color: Color(0x00000000),
-                                                    width: 1.0,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.only(
-                                                    topLeft:
-                                                        Radius.circular(12.0),
-                                                    bottomLeft:
-                                                        Radius.circular(12.0),
-                                                  ),
-                                                ),
-                                                focusedErrorBorder:
-                                                    OutlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                    color: Color(0x00000000),
-                                                    width: 1.0,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.only(
-                                                    topLeft:
-                                                        Radius.circular(12.0),
-                                                    bottomLeft:
-                                                        Radius.circular(12.0),
-                                                  ),
-                                                ),
-                                                filled: true,
-                                                fillColor:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                contentPadding:
-                                                    EdgeInsetsDirectional
-                                                        .fromSTEB(16.0, 12.0,
-                                                            16.0, 12.0),
-                                              ),
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.readexPro(
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
-                                              validator: _model
-                                                  .textFieldCommentTextControllerValidator
-                                                  .asValidator(context),
-                                            ),
-                                          ),
-                                          FFButtonWidget(
-                                            onPressed: () async {
-                                              await CommentsRecord.createDoc(
-                                                      widget.refReportings!)
-                                                  .set({
-                                                ...createCommentsRecordData(
-                                                  text: _model
-                                                      .textFieldCommentTextController
-                                                      .text,
-                                                  userRef: currentUserReference,
-                                                ),
-                                                ...mapToFirestore(
-                                                  {
-                                                    'created_time': FieldValue
-                                                        .serverTimestamp(),
-                                                  },
-                                                ),
-                                              });
-
-                                              await widget.refReportings!
-                                                  .update({
-                                                ...mapToFirestore(
-                                                  {
-                                                    'num_comment':
-                                                        FieldValue.increment(1),
-                                                  },
-                                                ),
-                                              });
-                                              safeSetState(() {
-                                                _model
-                                                    .textFieldCommentTextController
-                                                    ?.clear();
-                                              });
-                                            },
-                                            text: 'Poster',
-                                            options: FFButtonOptions(
-                                              width: 80.0,
-                                              height: 50.0,
-                                              padding: EdgeInsets.all(8.0),
-                                              iconPadding: EdgeInsetsDirectional
-                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              textStyle: FlutterFlowTheme.of(
-                                                      context)
-                                                  .labelMedium
-                                                  .override(
-                                                    font: GoogleFonts.readexPro(
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .info,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelMedium
-                                                            .fontStyle,
-                                                  ),
-                                              elevation: 2.0,
-                                              borderRadius: BorderRadius.only(
-                                                topRight: Radius.circular(12.0),
-                                                bottomRight:
-                                                    Radius.circular(12.0),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ].divide(SizedBox(height: 12.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
-                    child: Material(
-                      color: Colors.transparent,
-                      elevation: 1.0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(16.0),
-                          bottomRight: Radius.circular(16.0),
-                        ),
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(16.0),
-                            bottomRight: Radius.circular(16.0),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              10.0, 0.0, 10.0, 0.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    0.0, 5.0, 0.0, 0.0),
-                                child: Text(
-                                  'Commentaires',
-                                  style: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .override(
-                                        font: GoogleFonts.readexPro(
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleMedium
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleMedium
-                                                  .fontStyle,
-                                        ),
-                                        letterSpacing: 0.0,
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .titleMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .titleMedium
-                                            .fontStyle,
-                                      ),
-                                ),
-                              ),
-                              StreamBuilder<List<CommentsRecord>>(
-                                stream: queryCommentsRecord(
-                                  parent: widget.refReportings,
-                                  queryBuilder: (commentsRecord) =>
-                                      commentsRecord.orderBy('created_time',
-                                          descending: true),
-                                ),
-                                builder: (context, snapshot) {
-                                  // Customize what your widget looks like when it's loading.
-                                  if (!snapshot.hasData) {
-                                    return Center(
-                                      child: SizedBox(
-                                        width: 50.0,
-                                        height: 50.0,
-                                        child: CircularProgressIndicator(
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                            FlutterFlowTheme.of(context)
-                                                .primary,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  List<CommentsRecord>
-                                      listViewCommentsRecordList =
-                                      snapshot.data!;
-
-                                  return ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    primary: false,
-                                    shrinkWrap: true,
-                                    scrollDirection: Axis.vertical,
-                                    itemCount:
-                                        listViewCommentsRecordList.length,
-                                    itemBuilder: (context, listViewIndex) {
-                                      final listViewCommentsRecord =
-                                          listViewCommentsRecordList[
-                                              listViewIndex];
-                                      return Padding(
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            0.0, 0.0, 0.0, 5.0),
-                                        child: Container(
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryBackground,
-                                            borderRadius:
-                                                BorderRadius.circular(12.0),
-                                          ),
-                                          child: Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    16.0, 16.0, 16.0, 16.0),
-                                            child: StreamBuilder<UsersRecord>(
-                                              stream: UsersRecord.getDocument(
-                                                  listViewCommentsRecord
-                                                      .userRef!),
-                                              builder: (context, snapshot) {
-                                                // Customize what your widget looks like when it's loading.
-                                                if (!snapshot.hasData) {
-                                                  return Center(
-                                                    child: SizedBox(
-                                                      width: 50.0,
-                                                      height: 50.0,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        valueColor:
-                                                            AlwaysStoppedAnimation<
-                                                                Color>(
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primary,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-
-                                                final rowUsersRecord =
-                                                    snapshot.data!;
-
-                                                return Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.max,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Container(
-                                                      width: 44.0,
-                                                      height: 44.0,
-                                                      clipBehavior:
-                                                          Clip.antiAlias,
-                                                      decoration: BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                      child: Image.network(
-                                                        valueOrDefault<String>(
-                                                          rowUsersRecord
-                                                              .photoUrl,
-                                                          'https://img.freepik.com/vecteurs-premium/icone-profil-avatar-par-defaut-image-utilisateur-medias-sociaux-icone-avatar-gris-silhouette-profil-vide-illustration-vectorielle_561158-3383.jpg?w=2000',
-                                                        ),
-                                                        fit: BoxFit.cover,
-                                                      ),
-                                                    ),
-                                                    Expanded(
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Material(
-                                                            color: Colors
-                                                                .transparent,
-                                                            elevation: 0.0,
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12.0),
-                                                            ),
-                                                            child: Container(
-                                                              width: double
-                                                                  .infinity,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondaryBackground,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            12.0),
-                                                              ),
-                                                              child: Padding(
-                                                                padding: EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        16.0,
-                                                                        16.0,
-                                                                        16.0,
-                                                                        16.0),
-                                                                child: Column(
-                                                                  mainAxisSize:
-                                                                      MainAxisSize
-                                                                          .min,
-                                                                  crossAxisAlignment:
-                                                                      CrossAxisAlignment
-                                                                          .start,
-                                                                  children: [
-                                                                    Text(
-                                                                      valueOrDefault<
-                                                                          String>(
-                                                                        rowUsersRecord
-                                                                            .displayName,
-                                                                        '-',
-                                                                      ),
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.readexPro(
-                                                                              fontWeight: FontWeight.w600,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                    Text(
-                                                                      valueOrDefault<
-                                                                          String>(
-                                                                        listViewCommentsRecord
-                                                                            .text,
-                                                                        '-',
-                                                                      ),
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodySmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.readexPro(
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodySmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodySmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).secondaryText,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).bodySmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodySmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  ].divide(SizedBox(
-                                                                      height:
-                                                                          4.0)),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            valueOrDefault<
-                                                                String>(
-                                                              dateTimeFormat(
-                                                                "relative",
-                                                                listViewCommentsRecord
-                                                                    .createdTime,
-                                                                locale: FFLocalizations.of(
-                                                                        context)
-                                                                    .languageCode,
-                                                              ),
-                                                              '-',
-                                                            ),
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .labelSmall
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .readexPro(
-                                                                    fontWeight: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelSmall
-                                                                        .fontWeight,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelSmall
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .secondaryText,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelSmall
-                                                                      .fontWeight,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelSmall
-                                                                      .fontStyle,
-                                                                ),
-                                                          ),
-                                                        ].divide(SizedBox(
-                                                            height: 8.0)),
-                                                      ),
-                                                    ),
-                                                  ].divide(
-                                                      SizedBox(width: 12.0)),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                            ].divide(SizedBox(height: 16.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _buildImageCarousel(record),
+                  const SizedBox(height: 12),
+                  _buildInfoCard(context, record),
+                  const SizedBox(height: 12),
+                  _buildCommentsSection(context),
                 ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildImageCarousel(ReportingsRecord record) {
+    final images = record.photosPath.toList();
+    final videos = record.videosPath.toList();
+    final totalCount = images.length + videos.length;
+    return Container(
+      margin: EdgeInsets.fromLTRB(16, 12, 16, 0),
+      height: 240,
+      decoration: BoxDecoration(
+        color: _lightBg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 12,
+            color: Colors.black.withOpacity(0.08),
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _model.pageViewController ??=
+                  PageController(initialPage: max(0, min(0, totalCount - 1))),
+              scrollDirection: Axis.horizontal,
+              itemCount: totalCount,
+              itemBuilder: (context, index) {
+                if (index >= images.length) {
+                  return _VideoPlayerTile(
+                    key: ValueKey(videos[index - images.length]),
+                    videoUrl: videos[index - images.length],
+                  );
+                }
+                final imageUrl = images[index];
+                return InkWell(
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      PageTransition(
+                        type: PageTransitionType.fade,
+                        child: FlutterFlowExpandedImageView(
+                          image: Image.network(
+                            valueOrDefault<String>(
+                              imageUrl,
+                              'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png',
+                            ),
+                            fit: BoxFit.contain,
+                          ),
+                          allowRotation: false,
+                          tag: valueOrDefault<String>(
+                            imageUrl,
+                            'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png$index',
+                          ),
+                          useHeroAnimation: true,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Hero(
+                    tag: valueOrDefault<String>(
+                      imageUrl,
+                      'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png$index',
+                    ),
+                    transitionOnUserGestures: true,
+                    child: Image.network(
+                      valueOrDefault<String>(
+                        imageUrl,
+                        'https://www.pngplay.com/wp-content/uploads/8/Upload-Icon-Logo-PNG-Background.png',
+                      ),
+                      width: double.infinity,
+                      height: 240,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                );
+              },
+            ),
+            Align(
+              alignment: AlignmentDirectional(0.0, 1.0),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: smooth_page_indicator.SmoothPageIndicator(
+                  controller: _model.pageViewController ??=
+                      PageController(initialPage: max(0, min(0, totalCount - 1))),
+                  count: totalCount,
+                  axisDirection: Axis.horizontal,
+                  onDotClicked: (i) async {
+                    await _model.pageViewController!.animateToPage(
+                      i,
+                      duration: Duration(milliseconds: 500),
+                      curve: Curves.ease,
+                    );
+                    safeSetState(() {});
+                  },
+                  effect: smooth_page_indicator.SlideEffect(
+                    spacing: 8.0,
+                    radius: 8.0,
+                    dotWidth: 8.0,
+                    dotHeight: 8.0,
+                    dotColor: Colors.white.withOpacity(0.5),
+                    activeDotColor: _primaryGreen,
+                    paintStyle: PaintingStyle.fill,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(BuildContext context, ReportingsRecord record) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 10,
+            color: Colors.black.withOpacity(0.06),
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          TranslatableText(
+            text: record.title,
+            style: GoogleFonts.outfit(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1A1A1A),
+            ),
+          ),
+
+          SizedBox(height: 8),
+
+          // Author
+          if (record.authorRef != null)
+            StreamBuilder<UsersRecord>(
+              stream: UsersRecord.getDocument(record.authorRef!),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) return SizedBox(height: 24);
+                final author = snapshot.data!;
+                return GestureDetector(
+                  onTap: () => context.pushNamed(
+                    PublicProfileWidget.routeName,
+                    queryParameters: {
+                      'userRef': serializeParam(
+                        record.authorRef,
+                        ParamType.DocumentReference,
+                      ),
+                    }.withoutNulls,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: _tagBg,
+                        backgroundImage: NetworkImage(
+                          valueOrDefault<String>(
+                            author.photoUrl,
+                            'https://ui-avatars.com/api/?name=User&background=2D6A4F&color=fff',
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        valueOrDefault<String>(author.displayName, '-'),
+                        style: GoogleFonts.readexPro(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+
+          SizedBox(height: 10),
+
+          // Category badge
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _tagBg,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              record.dropdownReport,
+              style: GoogleFonts.readexPro(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: _primaryGreen,
+              ),
+            ),
+          ),
+
+          SizedBox(height: 12),
+
+          // Description
+          TranslatableText(
+            text: record.description,
+            style: GoogleFonts.readexPro(
+              fontSize: 14,
+              color: Color(0xFF6B7280),
+              height: 1.5,
+            ),
+          ),
+
+          SizedBox(height: 16),
+
+          // Like & Comment actions
+          Row(
+            children: [
+              _buildLikeButton(record),
+              SizedBox(width: 10),
+              _buildCommentButton(record),
+            ],
+          ),
+
+          // Comment input (shown when toggled)
+          if (_model.showComment) ...[
+            SizedBox(height: 16),
+            _buildCommentInput(context),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLikeButton(ReportingsRecord record) {
+    final liked = record.likes.contains(currentUserReference);
+    return InkWell(
+      onTap: () async {
+        unawaited(() async {
+          // Toggle like + sync num_likes counter. Bonus points for the post
+          // author are awarded server-side by the `onReportingLikeChange`
+          // Cloud Function, triggered by this very write — never client-side,
+          // since a client can't be trusted to award points to another
+          // user's account.
+          await widget.refReportings!.update({
+            ...mapToFirestore({
+              'likes': liked
+                  ? FieldValue.arrayRemove([currentUserReference])
+                  : FieldValue.arrayUnion([currentUserReference]),
+              'num_likes': FieldValue.increment(liked ? -1 : 1),
+            }),
+          });
+        }());
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: liked ? const Color(0xFFEF4444).withOpacity(0.12) : _tagBg,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              liked ? Icons.favorite : Icons.favorite_border,
+              color: liked ? const Color(0xFFEF4444) : const Color(0xFF6B7280),
+              size: 20,
+            ),
+            SizedBox(width: 6),
+            Text(
+              formatNumber(record.likes.length, formatType: FormatType.compact),
+              style: GoogleFonts.readexPro(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: liked ? const Color(0xFFEF4444) : const Color(0xFF6B7280),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentButton(ReportingsRecord record) {
+    return InkWell(
+      onTap: () {
+        _model.showComment = !_model.showComment;
+        safeSetState(() {});
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: _tagBg,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.chat_bubble_outline, color: Color(0xFF6B7280), size: 20),
+            SizedBox(width: 6),
+            Text(
+              formatNumber(record.numComment, formatType: FormatType.compact),
+              style: GoogleFonts.readexPro(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF6B7280),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentInput(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _model.textFieldCommentTextController,
+            focusNode: _model.textFieldCommentFocusNode,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: FFLocalizations.of(context).getText('detail_add_comment'),
+              hintStyle: GoogleFonts.readexPro(
+                fontSize: 14,
+                color: Color(0xFF9CA3AF),
+              ),
+              filled: true,
+              fillColor: _lightBg,
+              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              border: OutlineInputBorder(
+                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: _primaryGreen, width: 1.5),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                ),
+              ),
+            ),
+            style: GoogleFonts.readexPro(fontSize: 14, color: Color(0xFF1A1A1A)),
+            validator: _model.textFieldCommentTextControllerValidator.asValidator(context),
+          ),
+        ),
+        GestureDetector(
+          onTap: () async {
+            await CommentsRecord.createDoc(widget.refReportings!).set({
+              ...createCommentsRecordData(
+                text: _model.textFieldCommentTextController.text,
+                userRef: currentUserReference,
+              ),
+              ...mapToFirestore({
+                'created_time': FieldValue.serverTimestamp(),
+              }),
+            });
+            await widget.refReportings!.update({
+              ...mapToFirestore({
+                'num_comment': FieldValue.increment(1),
+              }),
+            });
+            safeSetState(() {
+              _model.textFieldCommentTextController?.clear();
+            });
+          },
+          child: Container(
+            height: 50,
+            width: 72,
+            decoration: BoxDecoration(
+              color: _primaryGreen,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(12),
+                bottomRight: Radius.circular(12),
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              FFLocalizations.of(context).getText('detail_post_btn'),
+              style: GoogleFonts.readexPro(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCommentsSection(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            blurRadius: 10,
+            color: Colors.black.withOpacity(0.06),
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            FFLocalizations.of(context).getText('detail_comments_title'),
+            style: GoogleFonts.outfit(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1A1A1A),
+            ),
+          ),
+          SizedBox(height: 12),
+          StreamBuilder<List<CommentsRecord>>(
+            stream: queryCommentsRecord(
+              parent: widget.refReportings,
+              queryBuilder: (q) => q.orderBy('created_time', descending: true),
+            ),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(_primaryGreen),
+                      strokeWidth: 2,
+                    ),
+                  ),
+                );
+              }
+              final comments = snapshot.data!;
+              if (comments.isEmpty) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Text(
+                      FFLocalizations.of(context).getText('detail_no_comments'),
+                      style: GoogleFonts.readexPro(
+                        fontSize: 14,
+                        color: Color(0xFF9CA3AF),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return ListView.separated(
+                padding: EdgeInsets.zero,
+                primary: false,
+                shrinkWrap: true,
+                itemCount: comments.length,
+                separatorBuilder: (_, __) => SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  return _buildCommentItem(context, comments[index]);
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCommentItem(BuildContext context, CommentsRecord comment) {
+    return StreamBuilder<UsersRecord>(
+      stream: UsersRecord.getDocument(comment.userRef!),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return SizedBox(
+            height: 40,
+            child: Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryGreen),
+                strokeWidth: 2,
+              ),
+            ),
+          );
+        }
+        final user = snapshot.data!;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundImage: NetworkImage(
+                valueOrDefault<String>(
+                  user.photoUrl,
+                  'https://ui-avatars.com/api/?name=User&background=2D6A4F&color=fff',
+                ),
+              ),
+              backgroundColor: _tagBg,
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _lightBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          valueOrDefault<String>(user.displayName, '-'),
+                          style: GoogleFonts.readexPro(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1A1A1A),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        TranslatableText(
+                          text: valueOrDefault<String>(comment.text, '-'),
+                          style: GoogleFonts.readexPro(
+                            fontSize: 13,
+                            color: Color(0xFF6B7280),
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    valueOrDefault<String>(
+                      dateTimeFormat(
+                        "relative",
+                        comment.createdTime,
+                        locale: FFLocalizations.of(context).languageCode,
+                      ),
+                      '-',
+                    ),
+                    style: GoogleFonts.readexPro(
+                      fontSize: 11,
+                      color: Color(0xFF9CA3AF),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _VideoPlayerTile extends StatefulWidget {
+  const _VideoPlayerTile({super.key, required this.videoUrl});
+
+  final String videoUrl;
+
+  @override
+  State<_VideoPlayerTile> createState() => _VideoPlayerTileState();
+}
+
+class _VideoPlayerTileState extends State<_VideoPlayerTile> {
+  VideoPlayerController? _controller;
+  bool _showControls = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
+      ..initialize().then((_) => setState(() {}))
+      ..addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller!;
+    return GestureDetector(
+      onTap: () => setState(() => _showControls = !_showControls),
+      child: Container(
+        width: double.infinity,
+        height: 240,
+        color: Colors.black,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (controller.value.isInitialized)
+              AspectRatio(
+                aspectRatio: controller.value.aspectRatio,
+                child: VideoPlayer(controller),
+              )
+            else
+              const CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            if (controller.value.isInitialized && _showControls) ...[
+              GestureDetector(
+                onTap: () => setState(() {
+                  controller.value.isPlaying
+                      ? controller.pause()
+                      : controller.play();
+                }),
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.45),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    controller.value.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  padding: const EdgeInsets.all(8),
+                  colors: const VideoProgressColors(
+                    playedColor: Color(0xFF2D6A4F),
+                    bufferedColor: Colors.white38,
+                    backgroundColor: Colors.white24,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,0 +1,20 @@
+# Outils et builds Flutter (profil Chrome de debug compris)
+.dart_tool/
+build/
+ios/Flutter/ephemeral/
+*.log
+
+# Signature Android : ne jamais publier
+android/key.properties
+android/local.properties
+*.jks
+*.keystore
+
+# Firebase
+firebase/.firebase/
+firebase/functions/node_modules/
+
+# Scripts locaux
+build_v14.bat
+publish_to_play.ps1
+assets/images/*_backup.png

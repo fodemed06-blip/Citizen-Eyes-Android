@@ -13,6 +13,8 @@ import 'package:json_path/json_path.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
 
+import '/auth/firebase_auth/auth_util.dart';
+
 import '../main.dart';
 
 import 'lat_lng.dart';
@@ -324,8 +326,10 @@ extension StringDocRef on String {
   DocumentReference get ref => FirebaseFirestore.instance.doc(this);
 }
 
-void setAppLanguage(BuildContext context, String language) =>
-    MyApp.of(context).setLocale(language);
+void setAppLanguage(BuildContext context, String language) {
+  MyApp.of(context).setLocale(language);
+  currentUserReference?.update({'locale': language});
+}
 
 void setDarkModeSetting(BuildContext context, ThemeMode themeMode) =>
     MyApp.of(context).setThemeMode(themeMode);

@@ -1,11 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{document} {
-      allow create: if true;
+    match /users/{userId} {
       allow read: if true;
-      allow write: if true;
-      allow delete: if true;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      // Self-editable, but `points`/`rank`/`title`/`redeemable_points`/`role`
+      // and the moderation booleans are exclusively written by Cloud
+      // Functions (see onReportingApproved/onReportingLikeChange/
+      // requestRedemption in firebase/functions/index.js) — a client must
+      // never be able to set its own or anyone else's spendable balance.
+      allow update: if request.auth != null && request.auth.uid == userId
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                         .hasAny(['points', 'rank', 'title', 'redeemable_points',
+                                  'role', 'IsAccuountSuspended',
+                                  'IsAccountBanned', 'IsAccountVerified']);
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     match /BizPages/{document} {
@@ -29,6 +38,49 @@ service cloud.firestore {
       allow delete: if request.auth.uid == parent;
     }
 
+    // « Mon espace » : événements gardés et rendez-vous perso.
+    // Lecture et écriture réservées au propriétaire.
+    match /users/{parent}/agenda_items/{document} {
+      allow read, delete: if request.auth != null && request.auth.uid == parent;
+      allow create, update: if request.auth != null && request.auth.uid == parent
+        && request.resource.data.kind in ['event', 'perso']
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.start_at is timestamp
+        && (!('location' in request.resource.data) || request.resource.data.location.size() <= 200)
+        && (!('notes' in request.resource.data) || request.resource.data.notes.size() <= 500);
+    }
+
+    match /users/{parent}/interest_events/{document} {
+      allow create: if request.auth.uid == parent;
+      allow read: if request.auth.uid == parent;
+    }
+
+    match /users/{parent}/news_digest_state/{document} {
+      allow read: if request.auth.uid == parent;
+    }
+
+    // Jeu « Ma ville » : écrit uniquement par les fonctions Cloud
+    // (getCityState/answerCityChallenge/buildCityBuilding).
+    match /users/{parent}/city/{document} {
+      allow read: if request.auth != null && request.auth.uid == parent;
+      allow write: if false;
+    }
+
+    // Historique complet des défis du jour (un document par jour),
+    // écrit uniquement par les fonctions Cloud.
+    match /users/{parent}/city_history/{day} {
+      allow read: if request.auth != null && request.auth.uid == parent;
+      allow write: if false;
+    }
+
+    match /app_config/{document} {
+      allow create: if false;
+      allow read: if true;
+      allow write: if false;
+      allow delete: if false;
+    }
+
     match /categories/{document} {
       allow create: if true;
       allow read: if true;
@@ -36,11 +88,61 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    match /reportings/{document} {
-      allow create: if true;
+    match /rewards/{document} {
       allow read: if true;
-      allow write: if true;
-      allow delete: if true;
+      allow write: if request.auth != null
+                    && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+    }
+
+    match /redemptions/{document} {
+      allow read: if request.auth != null
+                    && (request.auth.uid == resource.data.user_ref.id
+                        || request.auth.token.email == 'contact.citizeneyes@gmail.com');
+      // Only the requestRedemption Cloud Function (Admin SDK, bypasses
+      // rules) may create a redemption — this is what makes the
+      // balance/stock check in that function impossible to route around.
+      allow create: if false;
+      allow update: if request.auth != null
+                    && request.auth.token.email == 'contact.citizeneyes@gmail.com'
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'fulfilled_at', 'admin_note']);
+      allow delete: if false;
+    }
+
+    match /reportings/{document} {
+      allow read: if true;
+      // New reportings must self-attribute and start unvalidated — the
+      // points-to-rewards system depends on validation_status/points_awarded
+      // never being set by the client to anything other than these defaults.
+      allow create: if request.auth != null
+                    && request.resource.data.author_ref
+                         == /databases/$(database)/documents/users/$(request.auth.uid)
+                    && request.resource.data.validation_status == 'pending'
+                    && request.resource.data.points_awarded == false;
+      allow update: if request.auth != null &&
+        (
+          // Admin (see announcements rule below for the same pattern): may
+          // only flip the moderation fields, never the report's content.
+          (request.auth.token.email == 'contact.citizeneyes@gmail.com'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['validation_status', 'points_awarded', 'points_awarded_at']))
+          ||
+          // Author: may edit their own report's content, but never the
+          // moderation fields (points are earned via approval, not self-edit).
+          (request.auth.uid == resource.data.author_ref.id
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['validation_status', 'points_awarded',
+                          'points_awarded_at', 'author_ref']))
+          ||
+          // Any authenticated user: likes/comment-count only — liking or
+          // commenting on someone else's report isn't author-restricted.
+          (!request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['validation_status', 'points_awarded',
+                          'points_awarded_at', 'author_ref', 'title',
+                          'description']))
+        );
+      allow delete: if request.auth != null
+                    && request.auth.uid == resource.data.author_ref.id;
     }
 
     match /reportings/{parent}/comments/{document} {
@@ -76,6 +178,113 @@ service cloud.firestore {
 
     match /{path=**}/reportPost/{document} {
       allow read: if true;
+    }
+
+    match /announcements/{document} {
+      allow create: if request.auth != null
+                    && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+      allow read: if request.auth != null;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Contenu municipal (accueil façon Neocity View) : lecture pour les
+    // utilisateurs connectés, publication réservée à l'admin.
+    match /city_news/{document} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+    }
+
+    match /city_events/{document} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+    }
+
+    match /city_pages/{document} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+    }
+
+    // Profil de commune (mairie, écoles) : écrit uniquement par la fonction
+    // getCityProfile (Admin SDK).
+    match /cities/{insee} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Sources RSS par commune, gérées depuis l'écran admin.
+    match /city_sources/{insee} {
+      allow read, write: if request.auth != null
+                         && request.auth.token.email == 'contact.citizeneyes@gmail.com';
+    }
+
+    // Rendez-vous sportifs entre habitants (écran Sport). Chacun peut
+    // proposer une session ; les autres ne peuvent que s'y inscrire ou s'en
+    // retirer eux-mêmes, sans dépasser le nombre de places.
+    match /sport_meetups/{document} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.author_ref
+                         == /databases/$(database)/documents/users/$(request.auth.uid)
+                    && request.resource.data.participants == [request.auth.uid]
+                    && request.resource.data.starts_at is timestamp
+                    && request.resource.data.starts_at > request.time
+                    && request.resource.data.max_participants is int
+                    && request.resource.data.max_participants >= 2
+                    && request.resource.data.max_participants <= 30
+                    && request.resource.data.notes is string
+                    && request.resource.data.notes.size() <= 280
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() <= 80
+                    && request.resource.data.city_key is string;
+      allow update: if request.auth != null && (
+          // Auteur : modifie sa session, mais ni l'auteur ni les inscrits.
+          (request.auth.uid == resource.data.author_ref.id
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['author_ref', 'participants', 'city_key'])
+            && request.resource.data.max_participants is int
+            && request.resource.data.max_participants >= resource.data.participants.size()
+            && request.resource.data.max_participants <= 30
+            && request.resource.data.notes.size() <= 280)
+          ||
+          // Tout utilisateur : s'ajouter ou se retirer soi-même, et rien d'autre.
+          (request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['participants'])
+            && (
+              (request.resource.data.participants.toSet()
+                 .difference(resource.data.participants.toSet())
+                 == [request.auth.uid].toSet()
+               && resource.data.participants.toSet()
+                    .difference(request.resource.data.participants.toSet()).size() == 0
+               && request.resource.data.participants.size()
+                    <= resource.data.max_participants)
+              ||
+              (resource.data.participants.toSet()
+                 .difference(request.resource.data.participants.toSet())
+                 == [request.auth.uid].toSet()
+               && request.resource.data.participants.toSet()
+                    .difference(resource.data.participants.toSet()).size() == 0
+               && request.auth.uid != resource.data.author_ref.id)
+            ))
+        );
+      allow delete: if request.auth != null
+                    && (request.auth.uid == resource.data.author_ref.id
+                        || request.auth.token.email == 'contact.citizeneyes@gmail.com');
+    }
+
+    match /announcements/{parent}/responses/{document} {
+      allow read: if request.auth != null
+                   && (request.auth.uid == document
+                       || request.auth.token.email == 'contact.citizeneyes@gmail.com');
+      allow create, update: if request.auth != null
+                    && request.auth.uid == document
+                    && request.resource.data.user_ref
+                         == /databases/$(database)/documents/users/$(request.auth.uid)
+                    && request.resource.data.response in ['Oui', 'Non', 'Autre'];
+      allow delete: if false;
     }
 
   }

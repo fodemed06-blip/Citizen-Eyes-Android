@@ -136,6 +136,27 @@ class UsersRecord extends FirestoreRecord {
   String get cityname => _cityname ?? '';
   bool hasCityname() => _cityname != null;
 
+  // "city_insee" field : code INSEE de la commune (choisie dans la liste
+  // officielle, ce qui distingue les homonymes).
+  String? _cityInsee;
+  String get cityInsee => _cityInsee ?? '';
+  bool hasCityInsee() => _cityInsee != null;
+
+  // "city_postcode" field : code postal de la commune choisie.
+  String? _cityPostcode;
+  String get cityPostcode => _cityPostcode ?? '';
+  bool hasCityPostcode() => _cityPostcode != null;
+
+  // "game_city_name" field : nom de la ville du jeu « Ma ville ».
+  String? _gameCityName;
+  String get gameCityName => _gameCityName ?? '';
+  bool hasGameCityName() => _gameCityName != null;
+
+  // "city_notifications_enabled" field : notifications du jeu (oui par défaut).
+  bool? _cityNotificationsEnabled;
+  bool get cityNotificationsEnabled => _cityNotificationsEnabled ?? true;
+  bool hasCityNotificationsEnabled() => _cityNotificationsEnabled != null;
+
   // "points" field.
   int? _points;
   int get points => _points ?? 0;
@@ -145,6 +166,21 @@ class UsersRecord extends FirestoreRecord {
   int? _rank;
   int get rank => _rank ?? 0;
   bool hasRank() => _rank != null;
+
+  // "redeemable_points" field.
+  int? _redeemablePoints;
+  int get redeemablePoints => _redeemablePoints ?? 0;
+  bool hasRedeemablePoints() => _redeemablePoints != null;
+
+  // "locale" field.
+  String? _locale;
+  String get locale => _locale ?? '';
+  bool hasLocale() => _locale != null;
+
+  // "news_notifications_enabled" field.
+  bool? _newsNotificationsEnabled;
+  bool get newsNotificationsEnabled => _newsNotificationsEnabled ?? true;
+  bool hasNewsNotificationsEnabled() => _newsNotificationsEnabled != null;
 
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
@@ -171,8 +207,16 @@ class UsersRecord extends FirestoreRecord {
     _title = snapshotData['title'] as String?;
     _city = snapshotData['city'] as LatLng?;
     _cityname = snapshotData['Cityname'] as String?;
+    _cityInsee = snapshotData['city_insee'] as String?;
+    _cityPostcode = snapshotData['city_postcode'] as String?;
+    _gameCityName = snapshotData['game_city_name'] as String?;
+    _cityNotificationsEnabled = snapshotData['city_notifications_enabled'] as bool?;
     _points = castToType<int>(snapshotData['points']);
     _rank = castToType<int>(snapshotData['rank']);
+    _redeemablePoints = castToType<int>(snapshotData['redeemable_points']);
+    _locale = snapshotData['locale'] as String?;
+    _newsNotificationsEnabled =
+        snapshotData['news_notifications_enabled'] as bool?;
   }
 
   static CollectionReference get collection =>
@@ -231,8 +275,15 @@ Map<String, dynamic> createUsersRecordData({
   String? title,
   LatLng? city,
   String? cityname,
+  String? cityInsee,
+  String? cityPostcode,
+  String? gameCityName,
+  bool? cityNotificationsEnabled,
   int? points,
   int? rank,
+  int? redeemablePoints,
+  String? locale,
+  bool? newsNotificationsEnabled,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -258,8 +309,15 @@ Map<String, dynamic> createUsersRecordData({
       'title': title,
       'city': city,
       'Cityname': cityname,
+      'city_insee': cityInsee,
+      'city_postcode': cityPostcode,
+      'game_city_name': gameCityName,
+      'city_notifications_enabled': cityNotificationsEnabled,
       'points': points,
       'rank': rank,
+      'redeemable_points': redeemablePoints,
+      'locale': locale,
+      'news_notifications_enabled': newsNotificationsEnabled,
     }.withoutNulls,
   );
 
@@ -296,8 +354,15 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e1?.title == e2?.title &&
         e1?.city == e2?.city &&
         e1?.cityname == e2?.cityname &&
+        e1?.cityInsee == e2?.cityInsee &&
+        e1?.cityPostcode == e2?.cityPostcode &&
+        e1?.gameCityName == e2?.gameCityName &&
+        e1?.cityNotificationsEnabled == e2?.cityNotificationsEnabled &&
         e1?.points == e2?.points &&
-        e1?.rank == e2?.rank;
+        e1?.rank == e2?.rank &&
+        e1?.redeemablePoints == e2?.redeemablePoints &&
+        e1?.locale == e2?.locale &&
+        e1?.newsNotificationsEnabled == e2?.newsNotificationsEnabled;
   }
 
   @override
@@ -326,8 +391,15 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         e?.title,
         e?.city,
         e?.cityname,
+        e?.cityInsee,
+        e?.cityPostcode,
+        e?.gameCityName,
+        e?.cityNotificationsEnabled,
         e?.points,
-        e?.rank
+        e?.rank,
+        e?.redeemablePoints,
+        e?.locale,
+        e?.newsNotificationsEnabled,
       ]);
 
   @override
